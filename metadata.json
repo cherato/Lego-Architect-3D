@@ -1,0 +1,5 @@
+{
+  "name": "Lego Architect 3D",
+  "description": "Um construtor virtual de Lego com contagem de peças em tempo real e assistente de criatividade IA.",
+  "requestFramePermissions": []
+}
