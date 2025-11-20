@@ -20,7 +20,6 @@ const App: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Mouse Wheel handler for Height Toggle (Brick vs Plate)
-  // Added non-passive listener to correctly prevent browser zoom
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
       if (!e.ctrlKey) return;
@@ -28,11 +27,6 @@ const App: React.FC = () => {
       e.preventDefault(); // Stops browser zoom
 
       const isDown = e.deltaY > 0;
-      
-      // We use a functional update pattern or ref to access current state inside listener
-      // but since we need to read *and* write, let's use the captured state from closure
-      // Note: In a production app, this might need a ref for selectedBrickId to be always fresh
-      // without re-binding the listener constantly. However, re-binding on change is acceptable here.
       
       let targetId = selectedBrickId;
       
@@ -54,7 +48,6 @@ const App: React.FC = () => {
       }
     };
 
-    // { passive: false } is crucial for e.preventDefault() to work on wheel events
     window.addEventListener('wheel', handleWheel, { passive: false });
     return () => window.removeEventListener('wheel', handleWheel);
   }, [selectedBrickId]);
@@ -150,7 +143,7 @@ const App: React.FC = () => {
       {/* UI Overlays */}
       <InventoryPanel bricks={bricks} />
       
-      <div className="absolute top-4 left-72 text-xs text-gray-500 bg-white/50 p-2 rounded backdrop-blur-sm pointer-events-none select-none z-0">
+      <div className="hidden md:block absolute top-4 left-72 text-xs text-gray-500 bg-white/50 p-2 rounded backdrop-blur-sm pointer-events-none select-none z-0">
          <p className="font-bold mb-1">Controles:</p>
          <ul className="list-disc pl-4 space-y-0.5">
            <li>Botão Esquerdo: Colocar peça</li>
@@ -169,39 +162,39 @@ const App: React.FC = () => {
       />
 
       {/* Top Right Controls */}
-      <div className="absolute top-4 right-4 z-10 flex gap-3">
+      <div className="absolute top-2 right-2 sm:top-4 sm:right-4 z-10 flex gap-2 sm:gap-3">
         <button
           onClick={handleClearProject}
-          className="flex items-center gap-2 bg-white/90 backdrop-blur-md text-red-600 px-4 py-2 rounded-full shadow-lg hover:shadow-xl hover:bg-red-50 transition-all duration-200 font-semibold border border-white/50"
+          className="flex items-center gap-1 sm:gap-2 bg-white/90 backdrop-blur-md text-red-600 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-lg hover:shadow-xl hover:bg-red-50 transition-all duration-200 font-semibold border border-white/50 text-xs sm:text-sm"
           title="Limpar Projeto"
         >
-          <Trash2 size={18} />
+          <Trash2 className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
           <span className="hidden sm:inline">Limpar</span>
         </button>
 
         <button
           onClick={handleLoadProjectClick}
-          className="flex items-center gap-2 bg-white/90 backdrop-blur-md text-gray-700 px-4 py-2 rounded-full shadow-lg hover:shadow-xl hover:bg-white transition-all duration-200 font-semibold border border-white/50"
+          className="flex items-center gap-1 sm:gap-2 bg-white/90 backdrop-blur-md text-gray-700 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-lg hover:shadow-xl hover:bg-white transition-all duration-200 font-semibold border border-white/50 text-xs sm:text-sm"
           title="Ler Projeto"
         >
-          <FolderOpen size={18} />
+          <FolderOpen className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
           <span className="hidden sm:inline">Abrir</span>
         </button>
 
         <button
           onClick={handleSaveProject}
-          className="flex items-center gap-2 bg-white/90 backdrop-blur-md text-gray-700 px-4 py-2 rounded-full shadow-lg hover:shadow-xl hover:bg-white transition-all duration-200 font-semibold border border-white/50"
+          className="flex items-center gap-1 sm:gap-2 bg-white/90 backdrop-blur-md text-gray-700 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-lg hover:shadow-xl hover:bg-white transition-all duration-200 font-semibold border border-white/50 text-xs sm:text-sm"
           title="Salvar Projeto"
         >
-          <Save size={18} />
+          <Save className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
           <span className="hidden sm:inline">Salvar</span>
         </button>
 
         <button
           onClick={handleAiConsult}
-          className="flex items-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 text-white px-4 py-2 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200 font-semibold"
+          className="flex items-center gap-1 sm:gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200 font-semibold text-xs sm:text-sm"
         >
-          <Sparkles size={18} />
+          <Sparkles className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
           <span className="hidden sm:inline">Mestre IA</span>
         </button>
       </div>
@@ -230,7 +223,7 @@ const App: React.FC = () => {
                   <p className="text-sm font-medium animate-pulse">Analisando sua obra-prima...</p>
                 </div>
               ) : (
-                <div className="prose prose-indigo prose-sm">
+                <div className="prose prose-indigo prose-sm max-h-[60vh] overflow-y-auto">
                   <p className="text-gray-700 whitespace-pre-line leading-relaxed">
                     {aiResponse}
                   </p>
